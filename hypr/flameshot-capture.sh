@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
-# Capture « en place » avec flameshot, sans que Hyprland déplace le curseur au centre d'un écran :
-# on mémorise la position du curseur, on lance flameshot, puis on remet le curseur à sa place
-# dès que la fenêtre flameshot est apparue.
 set -u
+# Taille des boutons flameshot = hauteur de ligne de la police Qt x 2.2 (pas d'option de config)
+FS_FONT_DPI=72
 
-pos=$(hyprctl cursorpos)            # ex. « 2345, 1678 »
+pos=$(hyprctl cursorpos)
 x=${pos%%,*}
 y=${pos##*, }
-
-flameshot gui -r | wl-copy &
-
-for _ in $(seq 1 40); do            # au plus 2 s
+QT_FONT_DPI=$FS_FONT_DPI flameshot gui &
+for _ in $(seq 1 40); do
     if hyprctl clients -j | jq -e 'any(.[]; .class == "flameshot")' >/dev/null; then
-        sleep 0.1                   # laisser Hyprland faire son déplacement, puis corriger
+        sleep 0.1
         hyprctl dispatch movecursor "$x" "$y" >/dev/null
         break
     fi
