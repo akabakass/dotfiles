@@ -8,6 +8,8 @@ set -u
 DIRS=("$HOME/Pictures/wallpapers" "$HOME/Images/wallpaper")
 INTERVAL=1800       # secondes entre deux changements (1800 = 30 min, 3600 = 1 h)
 FIT=cover           # contain | cover | tile | fill
+MAIN_MON=DP-3       # son fond est aussi lié pour le thème rofi (~/.config/rofi/.current_wallpaper)
+ROFI_WP="$HOME/.config/rofi/.current_wallpaper"
 
 pick() {
     find "${DIRS[@]}" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) 2>/dev/null \
@@ -24,6 +26,7 @@ apply() {
         out=$(hyprctl hyprpaper wallpaper "$mon,$img,$FIT" 2>&1)
         if [ -z "$out" ] || ! grep -qi 'err' <<<"$out"; then
             ok=0
+            [ "$mon" = "$MAIN_MON" ] && ln -sf "$img" "$ROFI_WP"
         else
             echo "wallpaper-random: $mon: $out" >&2
         fi

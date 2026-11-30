@@ -1,28 +1,45 @@
-#!/bin/bash
-TERM_CLASS="dropdown_kitty"
-HIDDEN_WS="99"
+#!/usr/bin/env bash
+# Terminal déroulant : kitty vit dans le workspace spécial « term ».
+# À chaque affichage, il est placé en haut de l'écran actif : 99 % de la largeur utile, centré,
+# 1/3 de la hauteur utile — en tenant compte de la rotation, de l'échelle et de la place de waybar.
+set -u
 
-CLIENT_INFO=$(hyprctl clients -j | jq -r ".[] | select(.class==\"$TERM_CLASS\")")
+CLASS=dropdown_kitty
+WIDTH_PCT=99        # largeur en % de la largeur utile de l'écran
+HEIGHT_DIV=3        # hauteur = hauteur utile / 3
+TOP_GAP=5           # marge sous waybar (même valeur que gaps_out)
 
-if [ -z "$CLIENT_INFO" ]; then
-    kitty --class "$TERM_CLASS" bash --rcfile ~/.bashrc &
+client() {
+    hyprctl clients -j | jq -c --arg c "$CLASS" 'first(.[] | select(.class == $c)) // empty'
+}
+
+# 1. Lancer le terminal s'il n'existe pas (la règle de fenêtre l'envoie dans special:term)
+if [ -z "$(client)" ]; then
+    kitty --class "$CLASS" bash --rcfile ~/.bashrc >/dev/null 2>&1 &
     disown
-    exit 0
+    for _ in $(seq 1 50); do
+        [ -n "$(client)" ] && break
+        sleep 0.1
+    done
 fi
 
-ADDR=$(echo "$CLIENT_INFO" | jq -r '.address')
-WS=$(echo "$CLIENT_INFO" | jq -r '.workspace.id')
-ACTIVE_WS=$(hyprctl activeworkspace -j | jq -r '.id')
+# 2. Afficher / cacher le workspace spécial sur l'écran actif
+hyprctl dispatch togglespecialworkspace term >/dev/null
 
-# Hauteur de l'écran pour calculer le déplacement
-MONITOR_HEIGHT=$(hyprctl monitors -j | jq -r '.[] | select(.focused==true) | .height')
-HIDE_OFFSET=$((MONITOR_HEIGHT / 2 + 100))
+# 3. S'il est maintenant visible, calculer la géométrie voulue sur cet écran
+read -r special x y w h < <(hyprctl monitors -j | jq -r \
+    --argjson wp "$WIDTH_PCT" --argjson hd "$HEIGHT_DIV" --argjson gap "$TOP_GAP" '
+    .[] | select(.focused) |
+    (if (.transform % 2) == 1 then [.height, .width] else [.width, .height] end) as $wh |
+    (($wh[0] / .scale | floor) - .reserved[0] - .reserved[2]) as $uw |
+    (($wh[1] / .scale | floor) - .reserved[1] - .reserved[3]) as $uh |
+    (($uw * $wp / 100) | floor) as $w |
+    "\(.specialWorkspace.name) \(.x + .reserved[0] + (($uw - $w) / 2 | floor)) \(.y + .reserved[1] + $gap) \($w) \(($uh / $hd) | floor)"')
 
-if [ "$WS" = "$HIDDEN_WS" ]; then
-    # Afficher : ramener sur workspace actif, puis animer vers le bas
-    hyprctl dispatch movetoworkspacesilent "$ACTIVE_WS,address:$ADDR"
-    hyprctl dispatch focuswindow address:$ADDR
-else
-    # Cacher : envoyer sur workspace caché
-    hyprctl dispatch movetoworkspacesilent "$HIDDEN_WS,address:$ADDR"
+[ "$special" = "special:term" ] || exit 0
+
+# 4. Ne déplacer que si nécessaire (évite un saut quand on reste sur le même écran)
+read -r cx cy cw ch < <(client | jq -r '"\(.at[0]) \(.at[1]) \(.size[0]) \(.size[1])"')
+if [ "$cx $cy $cw $ch" != "$x $y $w $h" ]; then
+    hyprctl --batch "dispatch resizewindowpixel exact $w $h,class:^($CLASS)\$ ; dispatch movewindowpixel exact $x $y,class:^($CLASS)\$" >/dev/null
 fi
