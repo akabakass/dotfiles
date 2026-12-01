@@ -2,8 +2,11 @@
 # Indicateur système unique pour waybar : couleur + info la plus importante.
 #   sys-status.sh          → JSON pour waybar
 #   sys-status.sh --menu   → menu rofi d'actions (alertes en tête, centré si alerte)
-PG_UNIT=postgresql@18-main.service
-ODOO_UNIT=odoo-dev.service
+# Services surveillés : ~/.config/waybar/hosts/<hostname>.units (SYS_UNITS, ODOO_LOG)
+HOST_UNITS="$HOME/.config/waybar/hosts/$(hostname).units"
+SYS_UNITS=(); ODOO_LOG=""
+[ -r "$HOST_UNITS" ] && . "$HOST_UNITS"
+
 APT_CACHE="${XDG_RUNTIME_DIR:-/tmp}/waybar-apt-count"
 APT_MAX_AGE=1800   # secondes
 MENU_THEME="$HOME/.config/waybar/sys-menu.rasi"
@@ -24,9 +27,13 @@ apt_count() {
     cat "$APT_CACHE"
 }
 
+# état de chaque service (même ordre que SYS_UNITS), unités en échec, mises à jour
 collect() {
-    pg=$(systemctl is-active "$PG_UNIT" 2>/dev/null)
-    odoo=$(systemctl is-active "$ODOO_UNIT" 2>/dev/null)
+    local u
+    states=()
+    for u in "${SYS_UNITS[@]}"; do
+        states+=("$(systemctl is-active "${u%%|*}" 2>/dev/null)")
+    done
     failed=$(systemctl --failed --no-legend --plain 2>/dev/null | wc -l)
     ufailed=$(systemctl --user --failed --no-legend --plain 2>/dev/null | wc -l)
     upd=$(apt_count)
@@ -38,21 +45,31 @@ run_term() {
 }
 
 menu() {
-    local -a items=() urgent=() active=() args=()
-    local i_pg="" i_odoo="" i_fail="" i_upd="" choice
+    local -a items=() urgent=() active=() rest=() args=()
+    local i unit name short icon st choice u fail_done="" upd_done=""
     collect
 
-    # 1. alertes en tête (rouge), puis mises à jour (jaune)
-    if [ "$pg" != active ];   then urgent+=(${#items[@]}); items+=("  Redémarrer PostgreSQL ($pg)"); i_pg=1; fi
-    if [ "$odoo" != active ]; then urgent+=(${#items[@]}); items+=("󰡨  Redémarrer Odoo ($odoo)"); i_odoo=1; fi
-    if [ $((failed + ufailed)) -gt 0 ]; then urgent+=(${#items[@]}); items+=("󰒋  Unités en échec ($((failed + ufailed)))"); i_fail=1; fi
-    if [ "$upd" -gt 0 ];      then active+=(${#items[@]}); items+=("󰏗  Mettre à jour ($upd)"); i_upd=1; fi
+    # 1. alertes en tête (rouge) : services arrêtés, unités en échec ; puis mises à jour (jaune)
+    for i in "${!SYS_UNITS[@]}"; do
+        IFS='|' read -r unit name short icon <<<"${SYS_UNITS[i]}"
+        st=${states[i]}
+        if [ "$st" != active ]; then
+            urgent+=(${#items[@]}); items+=("$icon  Redémarrer $name ($st)")
+        else
+            rest+=("$icon  Redémarrer $name")
+        fi
+    done
+    if [ $((failed + ufailed)) -gt 0 ]; then
+        urgent+=(${#items[@]}); items+=("󰒋  Unités en échec ($((failed + ufailed)))"); fail_done=1
+    fi
+    if [ "$upd" -gt 0 ]; then
+        active+=(${#items[@]}); items+=("󰏗  Mettre à jour ($upd)"); upd_done=1
+    fi
     # 2. le reste
-    [ -z "$i_upd" ]  && items+=("󰏗  Mettre à jour (0)")
-    [ -z "$i_pg" ]   && items+=("  Redémarrer PostgreSQL")
-    [ -z "$i_odoo" ] && items+=("󰡨  Redémarrer Odoo")
-    items+=("󰡨  Logs Odoo")
-    [ -z "$i_fail" ] && items+=("󰒋  Unités en échec")
+    [ -z "$upd_done" ] && items+=("󰏗  Mettre à jour (0)")
+    items+=("${rest[@]}")
+    [ -n "$ODOO_LOG" ] && items+=("󰡨  Logs Odoo")
+    [ -z "$fail_done" ] && items+=("󰒋  Unités en échec")
 
     args=(-dmenu -i -no-custom -l "${#items[@]}" -selected-row 0
           -me-select-entry '' -me-accept-entry MousePrimary
@@ -64,29 +81,36 @@ menu() {
     case "$choice" in
         *"Mettre à jour"*)
             run_term 'sudo apt update && sudo apt full-upgrade; rm -f "$1"; pkill -RTMIN+8 waybar; echo; read -p "Entrée pour fermer " _' "$APT_CACHE" ;;
-        *"Redémarrer PostgreSQL"*)
-            run_term 'sudo systemctl restart "$1"; systemctl status --no-pager "$1" | head -5; pkill -RTMIN+8 waybar; echo; read -p "Entrée pour fermer " _' "$PG_UNIT" ;;
-        *"Redémarrer Odoo"*)
-            run_term 'sudo systemctl restart "$1"; systemctl status --no-pager "$1" | head -5; pkill -RTMIN+8 waybar; echo; read -p "Entrée pour fermer " _' "$ODOO_UNIT" ;;
         *"Logs Odoo"*)
-            run_term 'sudo tail -n 200 -f /var/log/odoo/odoo-server.log' ;;
+            run_term 'sudo tail -n 200 -f "$1"' "$ODOO_LOG" ;;
         *"Unités en échec"*)
             run_term 'echo "== système"; systemctl --failed --no-pager; echo; echo "== utilisateur"; systemctl --user --failed --no-pager; echo; read -p "Entrée pour fermer " _' ;;
+        *"Redémarrer "*)
+            for u in "${SYS_UNITS[@]}"; do
+                IFS='|' read -r unit name short icon <<<"$u"
+                case "$choice" in
+                    *"Redémarrer $name"*)
+                        run_term 'sudo systemctl restart "$1"; systemctl status --no-pager "$1" | head -5; pkill -RTMIN+8 waybar; echo; read -p "Entrée pour fermer " _' "$unit"
+                        break ;;
+                esac
+            done ;;
     esac
 }
 
 status() {
-    local cls text tip name st
+    local i unit name short icon st cls text tip=""
     local -a alerts=()
     collect
 
     cls=ok
-    for pair in "PG:$pg" "Odoo:$odoo"; do
-        name=${pair%%:*}; st=${pair#*:}
+    for i in "${!SYS_UNITS[@]}"; do
+        IFS='|' read -r unit name short icon <<<"${SYS_UNITS[i]}"
+        st=${states[i]}
+        tip+="$name : $st\\n"
         case $st in
             active) ;;
-            activating|reloading) alerts+=("$name"); [ "$cls" = ok ] && cls=warn ;;
-            *) alerts+=("$name"); cls=down ;;
+            activating|reloading) alerts+=("$short"); [ "$cls" = ok ] && cls=warn ;;
+            *) alerts+=("$short"); cls=down ;;
         esac
     done
     if [ $((failed + ufailed)) -gt 0 ]; then
@@ -101,7 +125,7 @@ status() {
         text="󰒋"
     fi
 
-    tip="PostgreSQL : $pg\\nOdoo : $odoo\\nUnités en échec : $failed système, $ufailed utilisateur\\nMises à jour : $upd\\n\\nClic : actions"
+    tip+="Unités en échec : $failed système, $ufailed utilisateur\\nMises à jour : $upd\\n\\nClic : actions"
     printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$text" "$tip" "$cls"
 }
 

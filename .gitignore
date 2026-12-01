@@ -5,3 +5,4 @@ tmux/plugins/
 nvim/pendulum_log.csv
 nvim/lazy-lock.json
 rofi/.current_wallpaper
+hypr/host.conf

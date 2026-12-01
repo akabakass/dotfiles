@@ -1,0 +1,45 @@
+// jc-tubs (desktop) — disposition + modules propres à la machine ; modules communs dans ../modules.jsonc
+{
+  "include": ["~/.config/waybar/modules.jsonc"],
+  "layer": "top",
+  "position": "bottom",
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["cpu", "memory", "temperature#cpu", "temperature#gpu"],
+  "modules-right": ["custom/sys", "network", "custom/vpn", "pulseaudio", "bluetooth", "clock", "tray"],
+
+  "cpu": {
+    "interval": 1,
+    "states": {
+      "warning": 95
+    },
+    "format": "{usage:>3}%  {icon0} {icon1} {icon2} {icon3} {icon4} {icon5} {icon6} {icon7} {icon8} {icon9} {icon10} {icon11}",
+    "format-icons": [
+      "<span color='#89B4FA'>▁</span>",
+      "<span color='#94E2D5'>▂</span>",
+      "<span color='#A6E3A1'>▃</span>",
+      "<span color='#F2CDCD'>▄</span>",
+      "<span color='#F5E0DC'>▅</span>",
+      "<span color='#F9E2AF'>▆</span>",
+      "<span color='#EBA0AC'>▇</span>",
+      "<span color='#F38BA8'>█</span>"
+    ]
+  },
+  "temperature#cpu": {
+    // k10temp, Tctl — chemin matériel stable (hwmonN peut changer au boot)
+    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 85,
+    "interval": 2,
+    "format": " {temperatureC:>2}°",
+    "tooltip-format": "CPU (Tctl) : {temperatureC}°C"
+  },
+  "temperature#gpu": {
+    // amdgpu RX 5600 XT, junction (point chaud) — temp1_input = edge si préféré
+    "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:03.1/0000:2b:00.0/0000:2c:00.0/0000:2d:00.0/hwmon",
+    "input-filename": "temp2_input",
+    "critical-threshold": 95,
+    "interval": 2,
+    "format": "󰢮 {temperatureC:>2}°",
+    "tooltip-format": "GPU (junction) : {temperatureC}°C"
+  }
+}

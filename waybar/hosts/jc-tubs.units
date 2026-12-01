@@ -1,0 +1,7 @@
+# Services surveillés par l'indicateur système waybar (sourcé par scripts/sys-status.sh)
+# Format : "unité systemd|nom (menu)|nom court (barre)|icône"
+SYS_UNITS=(
+  "postgresql@18-main.service|PostgreSQL|PG|"
+  "odoo-dev.service|Odoo|Odoo|󰡨"
+)
+ODOO_LOG=/var/log/odoo/odoo-server.log
