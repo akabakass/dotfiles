@@ -4,19 +4,47 @@
     // "width": 1280, // Waybar width
     // Choose the order of the modules
     "modules-left": ["hyprland/workspaces"],
-    "modules-center": ["cpu", "memory"],
-    "modules-right": ["network", "custom/vpn", "pulseaudio", "bluetooth", "clock", "tray"],
+    "modules-center": ["cpu", "memory", "temperature#cpu", "temperature#gpu"],
+    "modules-right": ["custom/sys", "network", "custom/vpn", "pulseaudio", "bluetooth", "clock", "tray"],
+    "custom/sys": {
+      // PostgreSQL, Odoo, unités en échec, mises à jour apt — couleur selon le pire état
+      "format": "{}",
+      "exec": "~/.config/waybar/scripts/sys-status.sh",
+      "return-type": "json",
+      "interval": 10,
+      "signal": 8,
+      "on-click": "~/.config/waybar/scripts/sys-status.sh --menu"
+    },
     "custom/vpn": {
       "format": "VPN {}",
-      "exec": "test -d /proc/sys/net/ipv4/conf/wg0 && echo '{\"text\": \"\", \"class\": \"connected\"}' || echo '{\"class\": \"disconnected\"}'",
-      "on-click": "sudo wg-quick down wg0 || sudo wg-quick up wg0",
+      "exec": "test -d /proc/sys/net/ipv4/conf/wg0 && echo '{\"text\": \"\", \"class\": \"connected\"}' || echo '{\"class\": \"disconnected\"}'",
+      "on-click": "sudo wg-quick down wg0 || sudo wg-quick up wg0; pkill -RTMIN+9 waybar",
       "return-type": "json",
       "hide-empty-text": false,
-      "interval": 1
+      "interval": 5,
+      "signal": 9
+    },
+    "temperature#cpu": {
+      // k10temp, Tctl — chemin matériel stable (hwmonN peut changer au boot)
+      "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+      "input-filename": "temp1_input",
+      "critical-threshold": 85,
+      "interval": 2,
+      "format": " {temperatureC:>2}°",
+      "tooltip-format": "CPU (Tctl) : {temperatureC}°C"
+    },
+    "temperature#gpu": {
+      // amdgpu RX 5600 XT, junction (point chaud) — temp1_input = edge si préféré
+      "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:03.1/0000:2b:00.0/0000:2c:00.0/0000:2d:00.0/hwmon",
+      "input-filename": "temp2_input",
+      "critical-threshold": 95,
+      "interval": 2,
+      "format": "󰢮 {temperatureC:>2}°",
+      "tooltip-format": "GPU (junction) : {temperatureC}°C"
     },
     "memory": {
       "interval": 1,
-      "format": "{used:0.1f}G/{total:0.1f}G {}%  {icon}",
+      "format": "{used:0.1f}G/{total:0.1f}G {percentage:>3}%  {icon}",
       "format-icons": [
         "<span color='#89B4FA'>▁</span>", // white
         "<span color='#94E2D5'>▂</span>", // green
@@ -28,12 +56,8 @@
         "<span color='#F38BA8'>█</span>"  // red
       ]
     },
-    "tray": {
-      "icon-size": 21,
-      "spacing": 10
-    },
     "network": {
-      "format": "D:{bandwidthDownOctets}/U:{bandwidthUpOctets}",
+      "format": "󰇚{bandwidthDownBytes:>10} 󰕒{bandwidthUpBytes:>10}",
       "format-disconnected": "N/A", //An empty format will hide the module.
       "tooltip-format": "{ifname} {ipaddr}/{cidr} 󰊗",
       "tooltip-format-disconnected": "Disconnected",
@@ -43,9 +67,8 @@
       "format-on": "󰂯",
       "format-off": "󰂲",
       "format-disabled": "", // an empty format will hide the module
-      "format-connected": "󰂱 {num_connections}",
+      "format-connected": "󰂱 {num_connections}",
       "tooltip-format": "{controller_alias}\t{controller_address}",
-      "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
       "tooltip-format-connected": "{device_enumerate}",
       "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
       "on-click": "~/.config/waybar/wofi-bluetooth"
@@ -54,8 +77,8 @@
       "disable-scroll": true,
       "format": " {icon}   {name} ",
       "format-icons": {
-        "active": "",
-        "default": "",
+        "active": "",
+        "default": "",
       },
     },
     "cpu": {
@@ -63,7 +86,7 @@
       "states": {
         "warning": 95
       },
-      "format": "{usage}%  {icon0} {icon1} {icon2} {icon3} {icon4} {icon5} {icon6} {icon7} {icon8} {icon9} {icon10} {icon11}",
+      "format": "{usage:>3}%  {icon0} {icon1} {icon2} {icon3} {icon4} {icon5} {icon6} {icon7} {icon8} {icon9} {icon10} {icon11}",
       "format-icons": [
         "<span color='#89B4FA'>▁</span>", // white
         "<span color='#94E2D5'>▂</span>", // green
@@ -80,7 +103,7 @@
       "spacing": 10
     },
     "custom/music": {
-      "format": "  {}",
+      "format": "  {}",
       "escape": true,
       "interval": 5,
       "tooltip": false,
@@ -90,33 +113,17 @@
     },
     "clock": {
       "timezone": "Europe/Paris",
-      "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-      "format": " {:%H:%M %d/%m/%y}",
-      "on-click": "swaync-client -t",
-      "calendar": {
-        "mode"          : "month",
-        "mode-mon-col"  : 3,
-        "weeks-pos"     : "right",
-        "on-scroll"     : 1,
-        "format": {
-          "months":     "<span color='#F5E0DC'><b>{}</b></span>",
-          "days":       "<span color='#F5E0DC'><b>{}</b></span>",
-          "weeks":      "<span color='#74C7EC'><b>{}</b></span>",
-          "weekdays":   "<span color='#F9E2AF'><b>{}</b></span>",
-          "today":      "<span color='#F38BA8'><b><u>{}</u></b></span>"
-        }
-      },
-      "actions":  {
-        "on-scroll-up": "shift_up",
-        "on-scroll-down": "shift_down"
-      }
+      "tooltip": false,
+      "format": " {:%H:%M %d/%m/%y}",
+      "on-click": "~/.config/waybar/scripts/cal-menu.sh",
+      "on-click-right": "swaync-client -t"
     },
     "pulseaudio": {
         // "scroll-step": 1, // %, can be a float
         "format": "{icon} {volume}%",
-        "format-muted": "",
+        "format-muted": "",
         "format-icons": {
-          "default": ["", "", " "]
+          "default": ["", "", " "]
         },
         "on-click": "pavucontrol"
     }

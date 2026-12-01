@@ -1,7 +1,7 @@
 @import "mocha.css";
 
 * {
-  font-family: FantasqueSansMono Nerd Font;
+  font-family: "JetBrainsMono Nerd Font";
   font-size: 13px;
   min-height: 0;
 }
@@ -21,7 +21,7 @@ tooltip {
   border-radius: 1rem;
   margin: 5px;
   background-color: @surface0;
-  margin-left: 1rem;
+  margin-left: 0.5rem;
 }
 
 #workspaces button {
@@ -43,8 +43,10 @@ tooltip {
 #bluetooth,
 #memory,
 #cpu,
+#temperature,
 #custom-vpn,
 #custom-music,
+#custom-sys,
 #network,
 #tray,
 #clock,
@@ -52,19 +54,85 @@ tooltip {
 #custom-lock,
 #custom-power {
   background-color: @surface0;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.6rem;
   margin: 5px 0;
 }
 
+/* modules réduits à une icône ou presque : moins de marge */
+#bluetooth,
+#custom-vpn,
+#custom-sys,
+#temperature {
+  padding: 0.5rem 0.5rem;
+}
+
+/* débuts de pastille (coin gauche arrondi) */
+#cpu,
+#network,
+#pulseaudio {
+  border-radius: 1rem 0px 0px 1rem;
+  margin-left: 0.5rem;
+  padding-left: 0.9rem;
+}
+
+/* milieux de pastille */
 #memory,
+#temperature.cpu {
+  border-radius: 0;
+}
+
+/* fins de pastille (coin droit arrondi) */
+#temperature.gpu,
 #custom-vpn,
 #clock {
-  color: @blue;
   border-radius: 0px 1rem 1rem 0px;
+  padding-right: 0.9rem;
+}
+
+#cpu,
+#pulseaudio {
+  color: @maroon;
+}
+
+#memory {
+  color: @blue;
 }
 
 #clock {
-  margin-right: 1rem;
+  color: @blue;
+  margin-right: 0.5rem;
+}
+
+#temperature {
+  color: @peach;
+}
+
+#temperature.critical {
+  color: @base;
+  background-color: @red;
+}
+
+/* indicateur système unique : gris si tout va bien, sinon couleur selon le pire état */
+#custom-sys {
+  border-radius: 1rem;
+  padding: 0.5rem 0.8rem;
+}
+
+#custom-sys.ok {
+  color: @overlay1;
+}
+
+#custom-sys.pending {
+  color: @yellow;
+}
+
+#custom-sys.warn {
+  color: @peach;
+}
+
+#custom-sys.down {
+  color: @base;
+  background-color: @red;
 }
 
 #battery {
@@ -87,14 +155,6 @@ tooltip {
     border-radius: 0;
 }
 
-#cpu,
-#network,
-#pulseaudio {
-  color: @maroon;
-  border-radius: 1rem 0px 0px 1rem;
-  margin-left: 1rem;
-}
-
 #custom-music {
   color: @mauve;
   border-radius: 1rem;
@@ -106,16 +166,15 @@ tooltip {
 }
 
 #custom-power {
-    margin-right: 1rem;
+    margin-right: 0.5rem;
     border-radius: 0px 1rem 1rem 0px;
     color: @red;
 }
 
 #tray {
-  margin-right: 1rem;
+  margin-right: 0.5rem;
   border-radius: 1rem;
 }
-
 
 #cpu.warning {
   background-color: @red;

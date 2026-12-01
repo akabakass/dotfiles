@@ -1,0 +1,110 @@
+/* Menu d'actions de l'indicateur système waybar — Catppuccin Mocha
+   Fenêtre plein écran transparente : les zones vides (button-close) ferment
+   le menu au clic, rofi ne détectant pas un clic hors de sa fenêtre sous Wayland.
+   Par défaut : liste compacte en bas à droite. Variante centrée passée par
+   -theme-str depuis sys-status.sh en cas d'alerte. Aussi utilisé par cal-menu.sh. */
+configuration {
+    show-icons: false;
+}
+
+* {
+    base:     #1e1e2e;
+    surface0: #313244;
+    text:     #cdd6f4;
+    blue:     #89b4fa;
+    red:      #f38ba8;
+    yellow:   #f9e2af;
+
+    font: "JetBrainsMono Nerd Font 12";
+    background-color: transparent;
+    text-color: @text;
+}
+
+window {
+    fullscreen: true;
+    transparency: "real";
+    background-color: transparent;
+    children: [ wrap ];
+}
+
+wrap {
+    orientation: vertical;
+    children: [ button-close, row ];
+}
+
+row {
+    orientation: horizontal;
+    expand: false;
+    children: [ button-close, mainbox, button-margin ];
+}
+
+button-close {
+    expand: true;
+    str: " ";
+    action: "kb-cancel";
+}
+
+button-margin {
+    expand: false;
+    width: 20px;
+    str: " ";
+    action: "kb-cancel";
+}
+
+mainbox {
+    expand: false;
+    width: 300px;
+    margin: 0px 0px 55px 0px;
+    padding: 8px;
+    border: 2px;
+    border-color: @blue;
+    border-radius: 12px;
+    background-color: @base;
+    children: [ listview ];
+}
+
+listview {
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 2px;
+}
+
+element {
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color: @text;
+}
+
+element normal.urgent, element alternate.urgent {
+    background-color: transparent;
+    text-color: @red;
+}
+
+element normal.active, element alternate.active {
+    background-color: transparent;
+    text-color: @yellow;
+}
+
+element selected.normal {
+    background-color: @surface0;
+    text-color: @blue;
+}
+
+element selected.urgent {
+    background-color: @red;
+    text-color: @base;
+}
+
+element selected.active {
+    background-color: @yellow;
+    text-color: @base;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}
