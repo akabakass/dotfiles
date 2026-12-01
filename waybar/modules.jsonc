@@ -48,15 +48,25 @@
       "tooltip-format": "{controller_alias}\t{controller_address}",
       "tooltip-format-connected": "{device_enumerate}",
       "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-      "on-click": "~/.config/waybar/wofi-bluetooth"
+      "on-click": "~/.config/waybar/scripts/bluetooth-menu.sh"
     },
     "hyprland/workspaces": {
+      // icône + nom ; les noms « numéro + mot » viennent de defaultName (hypr/hosts/<hostname>.conf).
+      // Workspace sans nom : son nom est son numéro → « point + numéro ». L'actif se repère à sa couleur.
       "disable-scroll": true,
-      "format": " {icon}   {name} ",
+      "format": " {icon}  {name} ",
       "format-icons": {
-        "active": "",
-        "default": "",
-      },
+        "1 main": "󰈹",
+        "1 web": "󰈹",
+        "2 code": "󰅩",
+        "3 ssh": "󰣀",
+        "3 mail": "󰇮",
+        "4 term": "󰆍",
+        "8 sms": "󰍦",
+        "9 musique": "󰝚",
+        "9 ytmd": "󰝚",
+        "default": ""
+      }
     },
     "tray": {
       "icon-size": 21,

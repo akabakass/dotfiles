@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Indicateur système unique pour waybar : couleur + info la plus importante.
 #   sys-status.sh          → JSON pour waybar
-#   sys-status.sh --menu   → menu rofi d'actions (alertes en tête, centré si alerte)
+#   sys-status.sh --menu   → menu rofi d'actions, centré (alertes en tête, plus grand si alerte)
 # Services surveillés : ~/.config/waybar/hosts/<hostname>.units (SYS_UNITS, ODOO_LOG)
 HOST_UNITS="$HOME/.config/waybar/hosts/$(hostname).units"
 SYS_UNITS=(); ODOO_LOG=""
@@ -10,11 +10,11 @@ SYS_UNITS=(); ODOO_LOG=""
 APT_CACHE="${XDG_RUNTIME_DIR:-/tmp}/waybar-apt-count"
 APT_MAX_AGE=1800   # secondes
 MENU_THEME="$HOME/.config/waybar/sys-menu.rasi"
-# variante centrée et plus grande, utilisée quand il y a une alerte
+# menu centré (toujours) ; police plus grande si alerte
 CENTER_THEME='wrap { children: [ button-close, row, button-close ]; }
 row { children: [ button-close, mainbox, button-close ]; }
-mainbox { width: 520px; margin: 0px; }
-* { font: "JetBrainsMono Nerd Font 15"; }'
+mainbox { width: 420px; margin: 0px; }'
+ALERT_THEME='mainbox { width: 520px; } * { font: "JetBrainsMono Nerd Font 15"; }'
 
 # Nombre de mises à jour, en cache : recalculé si > 30 min ou si le cache apt a changé
 apt_count() {
@@ -73,8 +73,8 @@ menu() {
 
     args=(-dmenu -i -no-custom -l "${#items[@]}" -selected-row 0
           -me-select-entry '' -me-accept-entry MousePrimary
-          -config "$MENU_THEME")
-    [ ${#urgent[@]} -gt 0 ] && args+=(-u "$(IFS=,; echo "${urgent[*]}")" -theme-str "$CENTER_THEME")
+          -config "$MENU_THEME" -theme-str "$CENTER_THEME")
+    [ ${#urgent[@]} -gt 0 ] && args+=(-u "$(IFS=,; echo "${urgent[*]}")" -theme-str "$ALERT_THEME")
     [ ${#active[@]} -gt 0 ] && args+=(-a "$(IFS=,; echo "${active[*]}")")
 
     choice=$(printf '%s\n' "${items[@]}" | rofi "${args[@]}")

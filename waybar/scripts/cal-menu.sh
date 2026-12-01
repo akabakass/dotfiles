@@ -2,6 +2,7 @@
 # Calendrier rofi pour l'horloge waybar (mode script de rofi : la fenêtre reste
 # ouverte, seul le contenu change à chaque clic).
 # Grille cliquable, jours fériés FR, infos sur la date choisie, navigation « ‹ auj. › ».
+# Grille toujours complétée à 6 semaines : la ligne de navigation ne bouge pas.
 # Même thème que le menu système : clic en dehors / Échap / second clic sur l'heure = fermer.
 SELF=$(readlink -f "$0")
 THEME="$HOME/.config/waybar/sys-menu.rasi"
@@ -84,7 +85,7 @@ deco() { lbl+=("$1"); opt+=("nonselectable"$'\t'"true"); n=$((n + 1)); }
 
 deco "<span color='$C_DIM'>sem</span>"
 for j in lu ma me je ve sa di; do deco "<span color='$C_HEAD'>$j</span>"; done
-dnum=1; pos=1
+dnum=1; pos=1; weeks=0
 while [ "$dnum" -le "$ndays" ]; do
     deco "<span color='$C_WEEK'>$(date -d "$ym-$(printf %02d "$dnum")" +%-V)</span>"
     for col in 1 2 3 4 5 6 7; do
@@ -101,6 +102,12 @@ while [ "$dnum" -le "$ndays" ]; do
         fi
         pos=$((pos + 1))
     done
+    weeks=$((weeks + 1))
+done
+# grille complétée à 6 semaines : la ligne de navigation reste à la même place
+while [ "$weeks" -lt 6 ]; do
+    for _ in 1 2 3 4 5 6 7 8; do deco " "; done
+    weeks=$((weeks + 1))
 done
 row "<span color='$C_NAV'>«</span>" PREVY; row "<span color='$C_NAV'>‹</span>" PREV
 deco " "; row "<span color='$C_NAV'>auj.</span>" TODAY; deco " "; deco " "

@@ -8,11 +8,12 @@
   "modules-right": ["custom/sys", "network", "custom/vpn", "pulseaudio", "backlight", "battery", "bluetooth", "clock", "tray"],
 
   "cpu": {
+    // 8 cœurs logiques (nproc)
     "interval": 2,
     "states": {
       "warning": 95
     },
-    "format": "{usage:>3}% {icon}",
+    "format": "{usage:>3}%  {icon0} {icon1} {icon2} {icon3} {icon4} {icon5} {icon6} {icon7}",
     "format-icons": [
       "<span color='#89B4FA'>▁</span>",
       "<span color='#94E2D5'>▂</span>",

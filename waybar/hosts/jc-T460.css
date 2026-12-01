@@ -1,57 +1,7 @@
-/* jc-T460 (portable) : style commun + barre plus basse, batterie et luminosité */
+/* jc-T460 (portable) : style commun + une seule température (fin de la pastille centrale) */
 @import "../style.css";
 
-* {
-  font-size: 12px;
-}
-
-/* hauteur réduite : uniquement haut/bas, pour garder les espaces entre pastilles du style commun */
-#bluetooth,
-#memory,
-#cpu,
-#temperature,
-#custom-vpn,
-#custom-sys,
-#network,
-#tray,
-#clock,
-#pulseaudio,
-#backlight,
-#battery {
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem;
-  margin-top: 3px;
-  margin-bottom: 3px;
-}
-
-#workspaces {
-  margin-top: 3px;
-  margin-bottom: 3px;
-}
-
-#workspaces button {
-  padding: 0.2rem 0.4rem;
-}
-
-/* une seule température : fin de la pastille centrale */
 #temperature.cpu {
   border-radius: 0px 1rem 1rem 0px;
   padding-right: 0.9rem;
-}
-
-/* luminosité et batterie : milieu de la pastille son → horloge */
-#backlight,
-#battery {
-  background-color: @surface0;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-#battery.warning:not(.charging) {
-  color: @peach;
-}
-
-#battery.critical:not(.charging) {
-  color: @base;
-  background-color: @red;
 }
