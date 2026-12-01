@@ -1,0 +1,88 @@
+/* Sélecteur d'emojis — Catppuccin Mocha (indépendant des couleurs wallust)
+   Utilisé par RofiEmoji.sh : Entrée = copier l'emoji */
+configuration {
+    show-icons: false;
+    case-sensitive: false;
+}
+
+* {
+    base:     #1e1e2e;
+    mantle:   #181825;
+    surface0: #313244;
+    overlay0: #6c7086;
+    text:     #cdd6f4;
+    blue:     #89b4fa;
+    peach:    #fab387;
+
+    accent:   @blue;
+
+    font: "JetBrainsMono Nerd Font 12";
+    background-color: transparent;
+    text-color: @text;
+}
+
+window {
+    width: 700px;
+    location: center;
+    anchor: center;
+    padding: 12px;
+    border: 2px;
+    border-color: @accent;
+    border-radius: 12px;
+    background-color: @base;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    children: [ textbox-prompt-colon, entry ];
+    spacing: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: @mantle;
+}
+
+textbox-prompt-colon {
+    expand: false;
+    str: "Emoji";
+    text-color: @accent;
+}
+
+entry {
+    placeholder: "Rechercher… (Entrée = copier)";
+    placeholder-color: @overlay0;
+    cursor: text;
+    text-color: @text;
+}
+
+listview {
+    columns: 1;
+    lines: 10;
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 2px;
+}
+
+element {
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color: @text;
+}
+
+element selected.normal {
+    background-color: @surface0;
+    text-color: @accent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    highlight: bold #fab387;
+}
