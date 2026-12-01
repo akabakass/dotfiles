@@ -303,12 +303,41 @@ slider {
   font-size: 2rem;
 }
 
+/* grille de boutons : fond, survol, clic, et état actif des bascules (son coupé, mode avion) */
 .widget-buttons-grid {
   padding-top: 1rem;
 }
 
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  margin: 4px;
+  padding: 6px 0px;
+  border-radius: 10px;
+  background-color: #313244;
+  color: #cdd6f4;
+}
+
 .widget-buttons-grid > flowbox > flowboxchild > button label {
   font-size: 2.5rem;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background-color: #45475a;
+  color: #89b4fa;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:active {
+  background-color: #89b4fa;
+  color: #1e1e2e;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:checked {
+  background-color: #fab387;
+  color: #1e1e2e;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:checked:hover {
+  background-color: #f9e2af;
+  color: #1e1e2e;
 }
 
 .widget-volume {
