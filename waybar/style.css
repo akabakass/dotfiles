@@ -217,10 +217,10 @@ tooltip {
 }
 
 #custom-vpn.connected {
-  color: @red;
+  color: @green;
 }
 #custom-vpn {
-  color: @yellow;
+  color: @overlay1;
 }
 
 #network {

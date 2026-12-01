@@ -13,7 +13,7 @@
     "custom/vpn": {
       "format": "VPN {}",
       "exec": "test -d /proc/sys/net/ipv4/conf/wg0 && echo '{\"text\": \"\", \"class\": \"connected\"}' || echo '{\"class\": \"disconnected\"}'",
-      "on-click": "sudo wg-quick down wg0 || sudo wg-quick up wg0; pkill -RTMIN+9 waybar",
+      "on-click": "~/.config/waybar/scripts/vpn.sh toggle",
       "return-type": "json",
       "hide-empty-text": false,
       "interval": 5,
