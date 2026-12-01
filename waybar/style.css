@@ -4,7 +4,7 @@
 
 * {
   font-family: "JetBrainsMono Nerd Font";
-  font-size: 13px;
+  font-size: 14px;
   min-height: 0;
 }
 
@@ -27,20 +27,41 @@ tooltip {
   background-color: @surface0;
 }
 
+/* on neutralise le style de bouton GTK (fond clair au survol, ombres, bordures) */
 #workspaces button {
   color: @lavender;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
   border-radius: 1rem;
   padding: 0.2rem 0.4rem;
+  transition: all 0.25s ease-in-out;
 }
 
+/* actif : ovale teinté, texte vif, un peu plus large (s'étire au changement) */
 #workspaces button.active {
   color: @sky;
-  border-radius: 1rem;
+  background: alpha(@sky, 0.25);
+  font-weight: bold;
+  padding: 0.2rem 0.8rem;
 }
 
+/* survol : à peine marqué */
 #workspaces button:hover {
   color: @sapphire;
-  border-radius: 1rem;
+  background: alpha(@sapphire, 0.10);
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#workspaces button.active:hover {
+  background: alpha(@sky, 0.30);
+}
+
+#workspaces button.urgent {
+  color: @red;
 }
 
 /* barre compacte : marges écrites côté par côté (une forme raccourcie écraserait l'espace entre pastilles) */
